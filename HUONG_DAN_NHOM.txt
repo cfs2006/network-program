@@ -1,0 +1,72 @@
+====================================================================
+  HUONG DAN SU DUNG - DO AN DNS TUNNELING
+====================================================================
+
+LUU Y QUAN TRONG
+-----------------
+- Day la do an hoc tap, CHI dung trong lab va VPS cua nhom.
+- KHONG duoc dung tool nay de tan cong he thong nao khac.
+- Tu chiu trach nhiem neu su dung sai muc dich.
+
+====================================================================
+
+1. XEM DASHBOARD
+-----------------
+  Vao link:  http://157.66.219.8:8080
+  Dang nhap bang thong tin truy cap duoc cap rieng cho buoi demo.
+
+  Tren dashboard co:
+  - Log Suricata chay realtime (bam Pause de dung, Live de chay tiep)
+  - Loc theo ngay bang o chon ngay, bam Now de ve hom nay
+  - 2 bang Blatant va Subdomain hien data nhan duoc, bam < > de chuyen trang
+  - Click vao 1 dong de xem chi tiet (loai ma hoa, domain, Suricata bat hay khong)
+
+2. GUI GOI TEST
+----------------
+  Buoc 1: Nhan doi vao file "run_test.bat"
+          (file nay tu cai Python + thu vien neu may chua co)
+  Buoc 2: Chon mode:
+           1 = Blatant   → lan test nay Suricata tao alert
+           2 = Subdomain → gui cham hon, lan test nay khong co alert
+  Buoc 3: Chon port:
+           1 = Port 53   → dung khi o truong/lab
+           2 = Port 5353 → dung khi o nha (vi ISP co the chan port 53)
+  Buoc 4: Nhap message bat ky roi nhan Enter
+  Buoc 5: Vao Dashboard de xem ket qua
+
+
+
+3. Y NGHIA KET QUA
+--------------------
+  Khi gui MODE 1 (Blatant):
+  - Dashboard: hien data trong cot "Blatant - Bi phat hien"
+  - Suricata Log: hien dong [ALERT] mau do
+    "ET DNS DNS Query for vpnoverdns - indicates DNS tunnelling"
+  - => IDS DA PHAT HIEN duoc kenh bi mat nay
+
+  Khi gui MODE 2 (Subdomain):
+  - Dashboard: hien data trong cot "Subdomain - khong alert trong test"
+  - Suricata Log: chi hien [DNS] binh thuong, KHONG co [ALERT]
+  - => Lan test nay khong co alert cho query Subdomain; data van gui thanh cong
+
+  => Ket luan: Trong cau hinh va ruleset cua lan test nay, query
+     Subdomain khong tao alert. Khong suy rong ket qua nay cho IDS/ruleset khac.
+
+4. HE THONG HOAT DONG NHU NAO (tom tat)
+------------------------------------------
+  - May gui:  Ma hoa message bang AES-256-GCM, gui qua DNS query
+  - VPS:      Nhan DNS query, giai ma, luu ket qua
+  - Suricata: IDS chay tren VPS, phan tich moi goi mang
+  - ET Open:  Ruleset dung trong lan test; so luong rule thay doi theo ban cap nhat
+  - Blatant gui TXT query den domain "tun.vpnoverdns.com"
+    → trung rule → bi bat
+  - Subdomain gui A query den "xxxx.tun.local" (data cat nho)
+    → khong co alert trong lan test voi cau hinh hien tai
+
+5. LUU Y KHI TEST
+-------------------
+  - Chi gui den VPS cua nhom (157.66.219.8)
+  - Khong flood (gui lien tuc qua nhieu)
+  - Khong scan port, khong thu SSH vao VPS
+  - Co loi gi bao lai nhom truong
+====================================================================
